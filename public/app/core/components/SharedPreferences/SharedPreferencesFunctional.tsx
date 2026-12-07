@@ -22,14 +22,13 @@ import {
   type WeekStart,
   WeekStartPicker,
 } from '@grafana/ui';
-import { changeTheme } from 'app/core/services/theme';
 
+// Psiphon change - remove unused theme selector imports
 import { DashboardPicker } from '../Select/DashboardPicker';
-import { getSelectableThemes } from '../ThemeSelector/getSelectableThemes';
 
-import { homeDashboardChanged, languageChanged, saveButtonClicked, themeChanged } from './analytics/main';
+import { homeDashboardChanged, languageChanged, saveButtonClicked } from './analytics/main';
 import { useSharedPreferences } from './useSharedPreferences';
-import { getLanguageOptions, getStyles, getTranslatedThemeName, type PrefsState, type Props } from './utils';
+import { getLanguageOptions, getStyles, type PrefsState, type Props } from './utils';
 
 export const SharedPreferencesFunctional = memo((props: Props) => {
   const { resourceUri } = props;
@@ -48,20 +47,10 @@ export const SharedPreferencesFunctional = memo((props: Props) => {
     homeDashboardUID: '',
   });
 
-  const themes = getSelectableThemes();
   const styles = useStyles2(getStyles);
 
-  // Options are translated, so must be called after init but call them
-  // in constructor to avoid memo-break of array changing every render
-  const themeOptions: ComboboxOption[] = themes.map((theme) => ({
-    value: theme.id,
-    label: getTranslatedThemeName(theme),
-    group: theme.isExtra ? t('shared-preferences.theme.experimental', 'Experimental') : undefined,
-  }));
+  // Psiphon change - remove unused themeOptions (only supporting light theme)
   const languageOptions: ComboboxOption[] = getLanguageOptions();
-
-  // Add default option
-  themeOptions.unshift({ value: '', label: t('shared-preferences.theme.default-label', 'Default') });
 
   //TODO - stop copying API in a separate state, use react form hooks instead
   useEffect(() => {
@@ -113,25 +102,7 @@ export const SharedPreferencesFunctional = memo((props: Props) => {
     window.location.reload();
   };
 
-  const handleThemeChanged = (value: ComboboxOption<string>) => {
-    setState((prev) => ({ ...prev, theme: value.value }));
-    if (isAnalyticsFrameworkEnabled) {
-      themeChanged({
-        toTheme: value.value,
-        preferenceType: props.preferenceType,
-      });
-    } else {
-      // eslint-disable-next-line no-restricted-syntax
-      reportInteraction('grafana_preferences_theme_changed', {
-        toTheme: value.value,
-        preferenceType: props.preferenceType,
-      });
-    }
-
-    if (value.value) {
-      changeTheme(value.value, true);
-    }
-  };
+  // Psiphon change - remove unused handleThemeChanged handler
 
   const handleTimeZoneChanged = (timezone?: string) => {
     if (typeof timezone !== 'string') {
@@ -163,8 +134,8 @@ export const SharedPreferencesFunctional = memo((props: Props) => {
     }
   };
 
-  const currentThemeOption = themeOptions.find((x) => x.value === state.theme) ?? themeOptions[0];
-
+  // Psiphon change - remove theme change selector in user preferences form.
+  // We are only supporting light theme for now
   return (
     <form onSubmit={handleSubmitForm} className={styles.form}>
       {isError && (
@@ -178,20 +149,6 @@ export const SharedPreferencesFunctional = memo((props: Props) => {
       )}
       <FieldSet label={<Trans i18nKey="shared-preferences.title">Preferences</Trans>} disabled={props.disabled}>
         <Stack direction="column" gap={2}>
-          <Field
-            noMargin
-            loading={isLoading}
-            disabled={isLoading}
-            label={t('shared-preferences.fields.theme-label', 'Interface theme')}
-          >
-            <Combobox
-              options={themeOptions}
-              value={currentThemeOption.value}
-              onChange={handleThemeChanged}
-              id="shared-preferences-theme-select"
-            />
-          </Field>
-
           <Field
             noMargin
             loading={isLoading}

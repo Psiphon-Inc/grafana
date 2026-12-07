@@ -376,7 +376,6 @@ const getStyles = (theme: GrafanaTheme2) => {
 };
 
 const getLabelStyles = (theme: GrafanaTheme2) => {
-  const visualRefreshEnabled = theme.flags.visualDesignRefresh;
   return {
     container: css({
       display: 'flex',
@@ -384,8 +383,9 @@ const getLabelStyles = (theme: GrafanaTheme2) => {
       whiteSpace: 'nowrap',
       columnGap: theme.spacing(0.75),
     }),
+    // Psiphon change - use Psiphon orange for UTC label
     utc: css({
-      color: visualRefreshEnabled ? theme.colors.tertiary.text : theme.colors.warning.text,
+      color: theme.colors.psiphon.psiphonOrangeLight,
       fontSize: theme.typography.bodySmall.fontSize,
       fontWeight: theme.typography.fontWeightMedium,
     }),

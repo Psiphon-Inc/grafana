@@ -11,7 +11,7 @@ import {
   performInviteUserClick,
 } from 'app/core/components/AppChrome/TopBar/InviteUserButtonUtils';
 import { contextSrv } from 'app/core/services/context_srv';
-import { changeTheme } from 'app/core/services/theme';
+// Psiphon change - remove unused changeTheme import due to theme action removal
 import { currentMockApiState, toggleMockApiAndReload, togglePseudoLocale } from 'app/dev-utils';
 import { NewDashboardLibraryInteractions } from 'app/features/dashboard/dashgrid/DashboardLibrary/analytics/main';
 import { CONTENT_KINDS, SOURCE_ENTRY_POINTS } from 'app/features/dashboard/dashgrid/DashboardLibrary/constants';
@@ -28,7 +28,7 @@ import {
   DEFAULT_PRIORITY,
   SECTION_ACTIONS,
   SECTION_PAGES,
-  SECTION_PREFERENCES,
+  // Psiphon change - remove unused SECTION_PREFERENCES import due to theme action removal
   PREFERENCES_PRIORITY,
 } from '../values';
 
@@ -99,32 +99,9 @@ function navTreeToActions(navTree: NavModelItem[], parents: NavModelItem[] = [])
 }
 
 function getGlobalActions(): CommandPaletteAction[] {
-  const actions: CommandPaletteAction[] = [
-    {
-      id: 'preferences/theme',
-      name: t('command-palette.action.change-theme', 'Change theme'),
-      keywords: 'interface color dark light',
-      section: t('command-palette.section.preferences', 'Preferences'),
-      sectionId: SECTION_PREFERENCES,
-      priority: PREFERENCES_PRIORITY,
-    },
-    {
-      id: 'preferences/dark-theme',
-      name: t('command-palette.action.dark-theme', 'Dark'),
-      keywords: 'dark theme',
-      perform: () => changeTheme('dark'),
-      parent: 'preferences/theme',
-      priority: PREFERENCES_PRIORITY,
-    },
-    {
-      id: 'preferences/light-theme',
-      name: t('command-palette.action.light-theme', 'Light'),
-      keywords: 'light theme',
-      perform: () => changeTheme('light'),
-      parent: 'preferences/theme',
-      priority: PREFERENCES_PRIORITY,
-    },
-  ];
+  // Psiphon change - remove theme change option from command palette because we are not
+  // supporting dark theme
+  const actions: CommandPaletteAction[] = [];
 
   if (process.env.NODE_ENV === 'development') {
     // eslint-disable @grafana/i18n/no-untranslated-strings

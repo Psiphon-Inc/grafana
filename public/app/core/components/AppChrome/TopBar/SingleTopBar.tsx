@@ -13,6 +13,8 @@ import { useHomeNav } from 'app/core/hooks/useHomeNav';
 import { useMediaQueryMinWidth } from 'app/core/hooks/useMediaQueryMinWidth';
 import { contextSrv } from 'app/core/services/context_srv';
 import { ScopesSelector } from 'app/features/scopes/selector/ScopesSelector';
+// Psiphon change - import AccessControlAction needed for permissions information
+import { AccessControlAction } from 'app/types/accessControl';
 import { useSelector } from 'app/types/store';
 
 import { HomeLogo } from '../../Branding/Branding';
@@ -57,7 +59,10 @@ export const SingleTopBar = memo(function SingleTopBar({
   const visualRefreshEnabled = useFlagGrafanaVisualDesignRefresh();
   const { chrome } = useGrafana();
   const state = chrome.useState();
-  const menuDockedAndOpen = !state.chromeless && state.megaMenuDocked && state.megaMenuOpen;
+  // Psiphon change - check if user can create Dashboards. If yes, the user is an Admin or
+  // Editor. Menu toggle and search should only be available to Admin or Editor users.
+  const hasMenu = contextSrv.hasPermission(AccessControlAction.DashboardsCreate);
+  const menuDockedAndOpen = !state.chromeless && state.megaMenuDocked && state.megaMenuOpen && hasMenu;
   const styles = useStyles2(getStyles, menuDockedAndOpen, visualRefreshEnabled);
   const profileNode = useSelector((state) => state.navIndex['profile']);
   const homeNav = useHomeNav();
@@ -70,22 +75,26 @@ export const SingleTopBar = memo(function SingleTopBar({
     <>
       <div className={styles.layout}>
         <Stack minWidth={0} gap={0.5} alignItems="center" flex={{ xs: 2, lg: 1 }}>
+          {/* Psiphon change - use wide PDE wordmark in top bar; show menu toggle only for
+              admin or editor users */}
           {!menuDockedAndOpen && (
             <>
-              <HomeLogo homeNav={homeNav} />
-              <ToolbarButton
-                narrow
-                id={MEGA_MENU_TOGGLE_ID}
-                data-testid={Components.NavBar.Toggle.button}
-                onClick={onToggleMegaMenu}
-                tooltip={t('navigation.megamenu.open', 'Main menu')}
-                aria-expanded={state.megaMenuOpen}
-                className={cx(state.megaMenuOpen && styles.menuToggleActive)}
-              >
-                <Stack gap={0} alignItems="center">
-                  <Icon name="bars" size="xl" />
-                </Stack>
-              </ToolbarButton>
+              <HomeLogo homeNav={homeNav} wide />
+              {hasMenu && (
+                <ToolbarButton
+                  narrow
+                  id={MEGA_MENU_TOGGLE_ID}
+                  data-testid={Components.NavBar.Toggle.button}
+                  onClick={onToggleMegaMenu}
+                  tooltip={t('navigation.megamenu.open', 'Main menu')}
+                  aria-expanded={state.megaMenuOpen}
+                  className={cx(state.megaMenuOpen && styles.menuToggleActive)}
+                >
+                  <Stack gap={0} alignItems="center">
+                    <Icon name="bars" size="xl" />
+                  </Stack>
+                </ToolbarButton>
+              )}
             </>
           )}
           {topLevelScopes ? <ScopesSelector /> : undefined}
@@ -101,7 +110,8 @@ export const SingleTopBar = memo(function SingleTopBar({
           data-testid={!showToolbarLevel ? Components.NavToolbar.container : undefined}
         >
           <TopBarExtensionPoint />
-          <TopSearchBarCommandPaletteTrigger />
+          {/* Psiphon change - hide search bar for non admin/editor users */}
+          {hasMenu && <TopSearchBarCommandPaletteTrigger />}
           {!isSmallScreen && <QuickAdd />}
           <FeatureControlButton />
           <HelpTopBarButton isSmallScreen={isSmallScreen} />

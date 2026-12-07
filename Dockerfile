@@ -226,7 +226,8 @@ ENV PATH="/usr/share/grafana/bin:$PATH" \
 
 WORKDIR $GF_PATHS_HOME
 
-RUN apk add --no-cache ca-certificates bash bubblewrap curl tzdata musl-utils && \
+# Psiphon change - add sqlite CLI for WAL-safe online `.backup` from the backup CronJob
+RUN apk add --no-cache ca-certificates bash bubblewrap curl sqlite tzdata musl-utils && \
   apk info -vv | sort
 
 # glibc support for alpine x86_64 only

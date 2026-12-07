@@ -4,6 +4,8 @@ import * as z from 'zod';
 import { alpha, darken, emphasize, getContrastRatio, lighten } from './colorManipulator';
 import { palette } from './palette';
 import { resolvePaletteRefs } from './palette_new';
+// Psiphon change - import Psiphon theme colors
+import { psiphonTheme } from './psiphonTheme';
 import { type DeepRequired, type ThemeRichColor, ThemeRichColorInputSchema } from './types';
 
 const ThemeColorsModeSchema = z.enum(['light', 'dark']);
@@ -108,6 +110,11 @@ type ThemeColorsBase<TColor> = DeepRequired<
   error: TColor;
   success: TColor;
   warning: TColor;
+  // Psiphon change - add Psiphon theme colors to the theme type
+  psiphon: {
+    psiphonOrangeLight: string;
+    psiphonOrangeDark: string;
+  };
 };
 
 /** @beta */
@@ -208,6 +215,12 @@ class DarkColors implements ThemeColorsBase<Partial<ThemeRichColor>> {
 
   scrollbar = `rgba(${this.whiteBase}, 0.3)`;
 
+  // Psiphon change - add Psiphon colors to dark theme (not used yet)
+  psiphon = {
+    psiphonOrangeLight: psiphonTheme.psiphonOrangeLight,
+    psiphonOrangeDark: psiphonTheme.psiphonOrangeDark,
+  };
+
   contrastThreshold = 3;
   hoverFactor = 0.03;
   tonalOffset = 0.15;
@@ -219,8 +232,9 @@ class LightColors implements ThemeColorsBase<Partial<ThemeRichColor>> {
   blackBase = '36, 41, 46';
 
   primary = {
-    main: palette.blueLightMain,
-    border: palette.blueLightText,
+    // Psiphon change - use Psiphon orange colors for primary
+    main: psiphonTheme.psiphonOrangeDark,
+    border: psiphonTheme.psiphonOrangeLight,
     text: palette.blueLightText,
   };
 
@@ -300,6 +314,12 @@ class LightColors implements ThemeColorsBase<Partial<ThemeRichColor>> {
   };
 
   scrollbar = `rgba(${this.blackBase}, 0.3)`;
+
+  // Psiphon change - add Psiphon theme colors to the light theme.
+  psiphon = {
+    psiphonOrangeLight: psiphonTheme.psiphonOrangeLight,
+    psiphonOrangeDark: psiphonTheme.psiphonOrangeDark,
+  };
 
   contrastThreshold = 3;
   hoverFactor = 0.03;
